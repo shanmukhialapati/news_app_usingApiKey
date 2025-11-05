@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>News App</title>
+    <style>
+      /* General Reset */
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      /* Body and Layout */
+      body {
+        font-family: "Segoe UI", Roboto, sans-serif;
+        background-color: #f4f6f8;
+        color: #333;
+        display: flex;
+        flex-direction: column;
+        min-height: 100vh;
+      }
+
+      /* Header */
+      header {
+        background-color: #1a73e8;
+        color: #fff;
+        padding: 1.5rem 2rem;
+        text-align: center;
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+      }
+
+      header h1 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+      }
+
+      /* Search Box */
+      .search-box {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .search-box input {
+        width: 60%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: none;
+        outline: none;
+        font-size: 15px;
+      }
+
+      .search-box button {
+        background-color: #fff;
+        color: #1a73e8;
+        border: none;
+        padding: 10px 18px;
+        border-radius: 8px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .search-box button:hover {
+        background-color: #e8f0fe;
+      }
+
+      /* Main News Section */
+      main {
+        flex: 1;
+        padding: 2rem;
+      }
+
+      .news-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 1.5rem;
+        margin-top: 1rem;
+      }
+
+      .placeholder {
+        text-align: center;
+        color: #666;
+        font-size: 1.1rem;
+        grid-column: 1 / -1;
+      }
+
+      /* News Card */
+      .news-card {
+        background-color: #fff;
+        border-radius: 10px;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .news-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+      }
+
+      .news-image {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+      }
+
+      .news-content {
+        padding: 1rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        flex-grow: 1;
+      }
+
+      .news-title {
+        font-size: 1.1rem;
+        color: #222;
+        font-weight: 600;
+        margin-bottom: 0.6rem;
+      }
+
+      .news-desc {
+        color: #555;
+        font-size: 0.95rem;
+        margin-bottom: 1rem;
+        line-height: 1.4;
+      }
+
+      .read-more {
+        align-self: flex-start;
+        background-color: #1a73e8;
+        color: #fff;
+        padding: 8px 14px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background 0.3s ease;
+      }
+
+      .read-more:hover {
+        background-color: #0b57cf;
+      }
+
+      /* Footer */
+      footer {
+        background-color: #1a73e8;
+        color: white;
+        text-align: center;
+        padding: 1rem;
+        font-size: 0.9rem;
+      }
+
+      footer a {
+        color: #fff;
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🗞️ News Explorer</h1>
+      <div class="search-box">
+        <input
+          type="text"
+          id="keywordInput"
+          placeholder="Search news topics..."
+        />
+        <button onclick="getNews()">Search</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="newsContainer" class="news-container">
+        <p class="placeholder">Enter a keyword above to see the latest news!</p>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Powered by
+        <a href="https://newsapi.org/" target="_blank">NewsAPI.org</a>
+      </p>
+    </footer>
+
+    <script>
+      async function getNews() {
+        const keyword = document.getElementById("keywordInput").value.trim();
+        const newsContainer = document.getElementById("newsContainer");
+
+        if (!keyword) {
+          newsContainer.innerHTML = `<p class="placeholder">Please enter a topic to search for news.</p>`;
+          return;
+        }
+
+        const apiKey = "70e0087cec02460597d1d33d34fb4aba";
+        const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(
+          keyword
+        )}&language=en&sortBy=publishedAt&pageSize=12&apiKey=${apiKey}`;
+
+        newsContainer.innerHTML = `<p class="placeholder">Fetching latest news...</p>`;
+
+        try {
+          const response = await fetch(url);
+          const data = await response.json();
+
+          if (data.articles.length === 0) {
+            newsContainer.innerHTML = `<p class="placeholder">No news found for "${keyword}". Try another topic.</p>`;
+            return;
+          }
+
+          // Build cards dynamically
+          const newsHTML = data.articles
+            .map(
+              (article) => `
+        <div class="news-card">
+          <img src="${
+            article.urlToImage ||
+            "https://via.placeholder.com/400x200?text=No+Image"
+          }" alt="News Image" class="news-image">
+          <div class="news-content">
+            <h3 class="news-title">${article.title}</h3>
+            <p class="news-desc">${
+              article.description || "No description available."
+            }</p>
+            <a href="${
+              article.url
+            }" target="_blank" class="read-more">Read More</a>
+          </div>
+        </div>
+      `
+            )
+            .join("");
+
+          newsContainer.innerHTML = newsHTML;
+        } catch (error) {
+          console.error(error);
+          newsContainer.innerHTML = `<p class="placeholder">Error fetching news. Please try again later.</p>`;
+        }
+      }
+    </script>
+  </body>
+</html>
